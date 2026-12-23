@@ -1,0 +1,120 @@
+<h1>Danh sách hồ sơ nợ</h1>
+
+@if (notice) {
+  <p class="alert success" role="status">{{ notice }}</p>
+}
+
+<form
+  class="search"
+  role="search"
+  (submit)="$event.preventDefault(); show({ keyword: box.value.trim() || null, page: 0 })"
+>
+  <label for="keyword">Tìm theo tên khách hàng, CIF hoặc mã hồ sơ</label>
+  <input #box id="keyword" type="search" [value]="keyword()" />
+  <button type="submit" class="button secondary">Tìm</button>
+</form>
+
+@if (cases.error()) {
+  <div class="alert danger" role="alert">
+    Không tải được danh sách hồ sơ.
+    <button type="button" class="button secondary" (click)="cases.reload()">Thử lại</button>
+  </div>
+} @else if (shown(); as list) {
+  @if (list.items.length) {
+    <table [attr.aria-busy]="cases.isLoading()">
+      <caption class="visually-hidden">
+        Hồ sơ nợ, quá hạn lâu nhất xếp trước
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Khách hàng</th>
+          <th scope="col">Loại nợ</th>
+          <th scope="col">Giai đoạn</th>
+          <th scope="col">Ưu tiên</th>
+          <th scope="col" class="number">Quá hạn</th>
+          <th scope="col" class="number">Dư nợ (VND)</th>
+          <th scope="col">Cán bộ phụ trách</th>
+          <th scope="col">Liên hệ gần nhất</th>
+          <th scope="col"><span class="visually-hidden">Thao tác</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of list.items; track c.caseId) {
+          <tr>
+            <th scope="row">
+              {{ c.customerName }}
+              <small>CIF {{ c.cif }}, {{ customerTypeLabels[c.customerType] }}</small>
+            </th>
+            <td data-label="Loại nợ">
+              {{ debtTypeLabels[c.debtType] }}
+              <small>{{ c.loanCount }} khoản vay</small>
+            </td>
+            <td data-label="Giai đoạn">
+              <col-tag>{{ stageLabels[c.recoveryStage] }}</col-tag>
+            </td>
+            <td data-label="Ưu tiên">
+              <col-tag [tone]="c.priority === 'HIGH' ? 'warning' : 'neutral'">
+                {{ priorityLabels[c.priority] }}
+              </col-tag>
+            </td>
+            <td data-label="Quá hạn" class="number" [class.overdue]="c.maxDpd > 0">
+              {{ c.maxDpd }} ngày
+            </td>
+            <td data-label="Dư nợ (VND)" class="number">
+              {{ c.totalOutstanding | number }}
+              <small>Quá hạn {{ c.overduePrincipal | number }}</small>
+            </td>
+            <td data-label="Cán bộ phụ trách">
+              @if (c.officerName) {
+                {{ c.officerName }} ({{ c.unitCode }})
+              } @else {
+                <col-tag tone="warning">Chưa giao</col-tag>
+              }
+            </td>
+            <td data-label="Liên hệ gần nhất">
+              {{ c.lastContactAt ? (c.lastContactAt | date: 'dd/MM/yyyy HH:mm') : 'Chưa liên hệ' }}
+            </td>
+            <td class="action">
+              @if (c.recoveryStage !== 'CLOSED') {
+                <a
+                  class="button secondary"
+                  [routerLink]="[c.caseId, 'contacts', 'new']"
+                  queryParamsHandling="preserve"
+                  [attr.aria-label]="'Ghi nhận liên hệ với ' + c.customerName"
+                >
+                  Ghi nhận liên hệ
+                </a>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <col-paginator
+      [page]="list.page"
+      [size]="list.size"
+      [totalItems]="list.totalItems"
+      (pageChange)="show({ page: $event })"
+      (sizeChange)="show({ size: $event, page: 0 })"
+    />
+  } @else if (keyword()) {
+    <div class="empty" role="status">
+      <p>Không có hồ sơ nào khớp với "{{ keyword() }}".</p>
+      <p>Hãy thử tên khách hàng, CIF hoặc mã hồ sơ khác.</p>
+      <button type="button" class="button secondary" (click)="show({ keyword: null, page: 0 })">
+        Xem tất cả hồ sơ
+      </button>
+    </div>
+  } @else {
+    <div class="empty" role="status">
+      <p>Chưa có hồ sơ nào trong phạm vi của bạn.</p>
+      <p>Hãy liên hệ lãnh đạo phòng để được giao hồ sơ.</p>
+    </div>
+  }
+} @else {
+  <div class="loading" aria-busy="true" aria-label="Đang tải danh sách hồ sơ">
+    @for (row of [1, 2, 3, 4, 5]; track row) {
+      <div></div>
+    }
+  </div>
+}

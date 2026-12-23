@@ -1,0 +1,38 @@
+@let c = caseFile();
+<section aria-labelledby="case-summary-name">
+  <div class="identity">
+    <h2 id="case-summary-name">{{ c.customerName }}</h2>
+    <col-tag>{{ stageLabels[c.recoveryStage] }}</col-tag>
+    <col-tag [tone]="c.priority === 'HIGH' ? 'warning' : 'neutral'">
+      Ưu tiên {{ priorityLabels[c.priority] }}
+    </col-tag>
+  </div>
+  <p>
+    CIF {{ c.cif }}, {{ customerTypeLabels[c.customerType] }}. {{ debtTypeLabels[c.debtType] }},
+    {{ c.loanCount }} khoản vay.
+  </p>
+  <dl>
+    <div>
+      <dt>Tổng dư nợ (VND)</dt>
+      <dd>{{ c.totalOutstanding | number }}</dd>
+    </div>
+    <div>
+      <dt>Nợ quá hạn (VND)</dt>
+      <dd>{{ c.overduePrincipal | number }}</dd>
+    </div>
+    <div>
+      <dt>Quá hạn cao nhất</dt>
+      <dd>{{ c.maxDpd }} ngày</dd>
+    </div>
+    <div>
+      <dt>Cán bộ phụ trách</dt>
+      <dd>
+        @if (c.officerName) {
+          {{ c.officerName }} ({{ c.unitCode }})
+        } @else {
+          <col-tag tone="warning">Chưa giao</col-tag>
+        }
+      </dd>
+    </div>
+  </dl>
+</section>

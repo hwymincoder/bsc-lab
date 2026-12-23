@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Chạy unit test sau khi sửa",
+      "description": "Mỗi khi Kiro làm xong một lượt có sửa mã Java, chạy unit test của collection-service. Test hỏng thì Kiro nhận phần lỗi và tự sửa tiếp.",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "java .kiro/hooks/RunUnitTests.java || exit 2"
+      },
+      "timeout": 180,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+<nav aria-label="Phân trang">
+  <label>
+    Số dòng mỗi trang
+    <select #select [value]="size()" (change)="sizeChange.emit(+select.value)">
+      @for (option of sizes; track option) {
+        <option [value]="option" [selected]="option === size()">{{ option }}</option>
+      }
+    </select>
+  </label>
+  <span role="status">{{ from() }} đến {{ to() }} trong {{ totalItems() }} hồ sơ</span>
+  <button
+    type="button"
+    class="button secondary"
+    [disabled]="page() === 0"
+    (click)="pageChange.emit(page() - 1)"
+  >
+    Trang trước
+  </button>
+  <button
+    type="button"
+    class="button secondary"
+    [disabled]="to() >= totalItems()"
+    (click)="pageChange.emit(page() + 1)"
+  >
+    Trang sau
+  </button>
+</nav>

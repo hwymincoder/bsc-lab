@@ -1,0 +1,52 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "paths": {
+      "@bsc-lab/collection/data-access": [
+        "./libs/collection/data-access/index.ts"
+      ],
+      "@bsc-lab/collection/feature-case-list": [
+        "./libs/collection/feature-case-list/index.ts"
+      ],
+      "@bsc-lab/collection/feature-contact-form": [
+        "./libs/collection/feature-contact-form/index.ts"
+      ],
+      "@bsc-lab/collection/shared-data": [
+        "./libs/collection/shared-data/index.ts"
+      ],
+      "@bsc-lab/collection/ui": [
+        "./libs/collection/ui/index.ts"
+      ],
+      "@bsc-lab/shared/feature/auth": [
+        "./libs/shared/feature/auth/index.ts"
+      ]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./apps/shell/tsconfig.app.json"
+    },
+    {
+      "path": "./apps/collection-mfe/tsconfig.app.json"
+    },
+    {
+      "path": "./libs/tsconfig.spec.json"
+    }
+  ]
+}

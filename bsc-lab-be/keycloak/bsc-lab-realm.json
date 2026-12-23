@@ -1,0 +1,95 @@
+{
+  "realm": "bsc-lab",
+  "displayName": "BSC Lab",
+  "enabled": true,
+  "registrationAllowed": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["vi"],
+  "defaultLocale": "vi",
+  "ssoSessionIdleTimeout": 1800,
+  "roles": {
+    "realm": [
+      { "name": "CAN_BO_THU_HOI_NO", "description": "Cán bộ thu hồi nợ" },
+      { "name": "LANH_DAO_PHONG", "description": "Lãnh đạo phòng" }
+    ]
+  },
+  "groups": [
+    { "name": "CN001" },
+    { "name": "CN002" }
+  ],
+  "clients": [
+    {
+      "clientId": "bsc-lab-web",
+      "name": "BSC Lab Web",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "units",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "units",
+            "full.path": "false",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "collection-service audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "collection-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "canbo.a",
+      "firstName": "Cán bộ",
+      "lastName": "A",
+      "email": "canbo.a@bsc-lab.test",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": ["CAN_BO_THU_HOI_NO"],
+      "groups": ["CN001"],
+      "credentials": [{ "type": "password", "value": "${BSC_LAB_USER_PASSWORD}", "temporary": false }]
+    },
+    {
+      "username": "canbo.b",
+      "firstName": "Cán bộ",
+      "lastName": "B",
+      "email": "canbo.b@bsc-lab.test",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": ["CAN_BO_THU_HOI_NO"],
+      "groups": ["CN002"],
+      "credentials": [{ "type": "password", "value": "${BSC_LAB_USER_PASSWORD}", "temporary": false }]
+    },
+    {
+      "username": "lanhdao.a",
+      "firstName": "Lãnh đạo phòng",
+      "lastName": "A",
+      "email": "lanhdao.a@bsc-lab.test",
+      "emailVerified": true,
+      "enabled": true,
+      "realmRoles": ["LANH_DAO_PHONG"],
+      "groups": ["CN001"],
+      "credentials": [{ "type": "password", "value": "${BSC_LAB_USER_PASSWORD}", "temporary": false }]
+    }
+  ]
+}

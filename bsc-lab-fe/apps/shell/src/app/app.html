@@ -1,0 +1,12 @@
+<header>
+  <strong>BSC Lab</strong>
+  <span class="lab">Dữ liệu giả</span>
+  <nav aria-label="Chức năng">
+    <a routerLink="/cases" routerLinkActive="active" ariaCurrentWhenActive="page">Hồ sơ nợ</a>
+  </nav>
+  <span class="user">{{ auth.displayName }}</span>
+  <button type="button" (click)="auth.logout()">Đăng xuất</button>
+</header>
+<main>
+  <router-outlet />
+</main>

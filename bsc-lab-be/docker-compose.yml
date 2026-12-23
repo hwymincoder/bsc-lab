@@ -1,0 +1,53 @@
+name: bsc-lab
+
+# Cổng chỉ mở cho máy cá nhân (127.0.0.1). Mật khẩu đọc từ file .env, xem .env.example.
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: bsc_lab
+      POSTGRES_USER: bsc_lab
+      POSTGRES_PASSWORD: ${BSC_LAB_DB_PASSWORD:?Chưa đặt trong file .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bsc_lab -d bsc_lab"]
+      interval: 3s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev --import-realm --http-port=8180
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${BSC_LAB_KEYCLOAK_ADMIN_PASSWORD:?Chưa đặt trong file .env}
+      BSC_LAB_USER_PASSWORD: ${BSC_LAB_USER_PASSWORD:?Chưa đặt trong file .env}
+    ports:
+      - "127.0.0.1:8180:8180"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+
+  # Cổng API. Không dùng database và tắt Admin API, nên route chỉ đổi được trong kong/kong.yml.
+  kong:
+    image: kong:3.9.5
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
+      KONG_ADMIN_LISTEN: "off"
+      # Máy cá nhân chỉ cần một tiến trình. Mặc định mỗi nhân CPU một tiến trình, tốn hơn 1 GB RAM.
+      KONG_NGINX_WORKER_PROCESSES: "1"
+      # Mỗi dòng log: thời gian, phương thức, đường dẫn, mã trả về, service đã nhận, số giây.
+      # Không ghi phần sau dấu ? vì từ khóa tìm kiếm có thể là tên hoặc CIF của khách hàng.
+      KONG_NGINX_HTTP_LOG_FORMAT: bsc '[$$time_local] $$request_method $$uri $$status $$upstream_addr $$request_time'
+      KONG_PROXY_ACCESS_LOG: /dev/stdout bsc
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./kong:/kong:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  postgres-data:

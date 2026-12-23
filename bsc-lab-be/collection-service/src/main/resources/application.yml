@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: collection-service
+  config:
+    # Cùng file .env với docker-compose, để mật khẩu chỉ khai báo một chỗ và không nằm trong mã nguồn.
+    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
+  datasource:
+    url: ${BSC_LAB_DB_URL:jdbc:postgresql://localhost:5432/bsc_lab}
+    username: ${BSC_LAB_DB_USER:bsc_lab}
+    password: ${BSC_LAB_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${BSC_LAB_ISSUER_URI:http://localhost:8180/realms/bsc-lab}
+          audiences: collection-service
+
+server:
+  port: 8080

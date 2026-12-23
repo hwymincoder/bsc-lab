@@ -1,0 +1,39 @@
+{
+  "name": "bsc-lab-fe",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "concurrently --kill-others --names shell,mfe \"ng serve shell\" \"ng serve collection-mfe\"",
+    "build": "ng build shell && ng build collection-mfe",
+    "test": "ng test --watch=false",
+    "format": "prettier --write apps libs"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular-architects/native-federation": "^22.3.2",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "es-module-shims": "^2.8.0",
+    "keycloak-js": "^26.2.5",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "@softarc/native-federation-orchestrator": "^4.11.0",
+    "concurrently": "^10.1.0",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  },
+  "engines": {
+    "node": "^24.15.0"
+  }
+}

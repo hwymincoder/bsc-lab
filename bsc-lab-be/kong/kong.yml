@@ -1,0 +1,14 @@
+# Định tuyến của cổng API: frontend chỉ gọi Kong, Kong chuyển tới service theo đường dẫn.
+# Thêm service mới thì thêm một mục vào services rồi chạy: docker compose restart kong
+_format_version: "3.0"
+
+services:
+  - name: collection-service
+    # Kong chạy trong Docker, còn service chạy trên máy dev bằng Maven.
+    url: http://host.docker.internal:8080
+    routes:
+      - name: collection-cases
+        paths:
+          - /api/v1/cases
+        # Giữ nguyên đường dẫn khi chuyển tiếp, vì API của service cũng bắt đầu bằng /api/v1/cases.
+        strip_path: false

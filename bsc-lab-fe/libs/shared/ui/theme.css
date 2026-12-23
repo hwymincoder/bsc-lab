@@ -1,0 +1,159 @@
+/* Màu, khoảng cách và kiểu dáng dùng chung cho shell và mọi remote.
+   Màu chủ đạo xanh ngọc lục bảo; đỏ là quá hạn hoặc lỗi, vàng là cảnh báo, xanh là đạt (RSD tr.58). */
+:root {
+  --brand: #006b5f;
+  --brand-strong: #004f46;
+  --brand-soft: #e4f1ef;
+  --text: #1b2826;
+  --text-soft: #566663;
+  --border: #d3dedc;
+  --surface: #ffffff;
+  --background: #f4f7f6;
+  --danger: #b3261e;
+  --danger-soft: #fdecea;
+  --warning: #7a4d00;
+  --warning-soft: #fff1d1;
+  --success: #17603a;
+  --success-soft: #e2f4e9;
+  --radius: 0.25rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font:
+    0.9375rem/1.5 'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #7d8f8b;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+label {
+  font-weight: 600;
+}
+
+.button {
+  display: inline-block;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--brand);
+  border-radius: var(--radius);
+  background: var(--brand);
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--brand-strong);
+}
+
+.button.secondary {
+  background: var(--surface);
+  color: var(--brand);
+}
+
+.button.secondary:hover {
+  background: var(--brand-soft);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+
+.hint {
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--warning);
+  background: var(--warning-soft);
+}
+
+.alert.danger {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.alert.success {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

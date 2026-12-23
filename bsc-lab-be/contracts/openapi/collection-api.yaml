@@ -1,0 +1,248 @@
+openapi: 3.1.0
+info:
+  title: BSC Lab - Collection API
+  version: 0.1.0
+  description: >
+    API cho hai màn hình Danh sách hồ sơ nợ và Ghi nhận liên hệ.
+    Mã danh mục lấy theo Phụ lục A của RSD Hồ sơ xử lý nợ. Mọi dữ liệu là dữ liệu giả.
+servers:
+  - url: http://localhost:8000
+    description: Máy cá nhân, qua Kong
+security:
+  - keycloak: []
+
+paths:
+  /api/v1/cases:
+    get:
+      operationId: searchCases
+      summary: Danh sách hồ sơ nợ trong phạm vi của người dùng
+      parameters:
+        - name: keyword
+          in: query
+          description: Tìm theo tên khách hàng, CIF hoặc mã hồ sơ
+          schema: { type: string, default: "" }
+        - name: page
+          in: query
+          description: Trang, bắt đầu từ 0
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: size
+          in: query
+          description: Số dòng mỗi trang (RSD tr.58)
+          schema: { type: integer, enum: [10, 20, 50], default: 10 }
+      responses:
+        "200":
+          description: Một trang hồ sơ, sắp theo số ngày quá hạn giảm dần
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CaseFilePageResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: Tài khoản không có vai trò Cán bộ thu hồi nợ hoặc Lãnh đạo phòng }
+
+  /api/v1/cases/{caseId}:
+    get:
+      operationId: getCase
+      summary: Thông tin một hồ sơ nợ
+      parameters:
+        - $ref: "#/components/parameters/CaseId"
+      responses:
+        "200":
+          description: Hồ sơ nợ
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CaseFileResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/cases/{caseId}/contacts:
+    post:
+      operationId: createContact
+      summary: Ghi nhận một lần liên hệ (CW-16)
+      parameters:
+        - $ref: "#/components/parameters/CaseId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ContactCreateRequest" }
+      responses:
+        "201":
+          description: Đã ghi nhận
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContactResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Hồ sơ vừa bị người khác cập nhật, hoặc đã kết thúc
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+components:
+  securitySchemes:
+    keycloak:
+      type: openIdConnect
+      openIdConnectUrl: http://localhost:8180/realms/bsc-lab/.well-known/openid-configuration
+
+  parameters:
+    CaseId:
+      name: caseId
+      in: path
+      required: true
+      description: Mã hồ sơ dạng RC-{UUID}
+      schema: { type: string }
+
+  responses:
+    BadRequest:
+      description: Dữ liệu chưa hợp lệ, kèm lỗi theo từng trường
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Unauthorized:
+      description: Chưa đăng nhập hoặc phiên đã hết hạn
+    Forbidden:
+      description: Hồ sơ nằm ngoài phạm vi của người dùng
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    NotFound:
+      description: Không tìm thấy hồ sơ
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  schemas:
+    CaseFilePageResponse:
+      type: object
+      required: [items, page, size, totalItems]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/CaseFileResponse" }
+        page: { type: integer }
+        size: { type: integer }
+        totalItems: { type: integer, format: int64 }
+
+    CaseFileResponse:
+      type: object
+      required:
+        - caseId
+        - customerName
+        - customerType
+        - cif
+        - debtType
+        - loanCount
+        - recoveryStage
+        - priority
+        - phone
+        - officerName
+        - unitCode
+        - totalOutstanding
+        - overduePrincipal
+        - maxDpd
+        - lastContactAt
+        - rowVersion
+      properties:
+        caseId: { type: string }
+        customerName: { type: string }
+        customerType: { type: string, enum: [INDIVIDUAL, ORGANIZATION] }
+        cif: { type: string }
+        debtType: { type: string, enum: [ON_BALANCE, OFF_BALANCE] }
+        loanCount: { type: integer }
+        recoveryStage: { $ref: "#/components/schemas/RecoveryStage" }
+        priority: { type: string, enum: [HIGH, MEDIUM, LOW] }
+        phone: { type: [string, "null"] }
+        officerName:
+          type: [string, "null"]
+          description: Cán bộ phụ trách chính; null nghĩa là chưa giao
+        unitCode: { type: string }
+        totalOutstanding: { type: number, description: Tổng dư nợ quy đổi VND }
+        overduePrincipal: { type: number, description: Nợ gốc quá hạn quy đổi VND }
+        maxDpd: { type: integer, description: Số ngày quá hạn cao nhất }
+        lastContactAt: { type: [string, "null"], format: date-time }
+        rowVersion:
+          type: integer
+          format: int64
+          description: Gửi lại khi ghi nhận liên hệ để tránh ghi đè (BR-16-05)
+
+    ContactCreateRequest:
+      type: object
+      required: [contactType, result, content, caseRowVersion]
+      properties:
+        contactType: { $ref: "#/components/schemas/ContactType" }
+        result: { $ref: "#/components/schemas/ContactResult" }
+        phone: { type: [string, "null"], description: Số điện thoại đã liên hệ }
+        content: { type: string, minLength: 20, maxLength: 4000 }
+        followUpAt:
+          type: [string, "null"]
+          format: date-time
+          description: Phải ở tương lai; bắt buộc khi kết quả là FOLLOW_UP (BR-16-03)
+        caseRowVersion: { type: integer, format: int64 }
+
+    ContactResponse:
+      type: object
+      required:
+        - contactId
+        - caseId
+        - contactType
+        - result
+        - phone
+        - content
+        - followUpAt
+        - reviewStatus
+        - recordedBy
+        - recordedAt
+      properties:
+        contactId: { type: string, format: uuid }
+        caseId: { type: string }
+        contactType: { $ref: "#/components/schemas/ContactType" }
+        result: { $ref: "#/components/schemas/ContactResult" }
+        phone: { type: [string, "null"] }
+        content: { type: string }
+        followUpAt: { type: [string, "null"], format: date-time }
+        reviewStatus: { type: string, enum: [PENDING_REVIEW] }
+        recordedBy: { type: string }
+        recordedAt: { type: string, format: date-time }
+
+    RecoveryStage:
+      type: string
+      description: RSD Phụ lục A.1
+      enum:
+        - NEGOTIATION
+        - PTP_MONITORING
+        - VOLUNTARY_SALE
+        - DEBT_SALE
+        - LEGAL_PREP
+        - LITIGATION
+        - ENFORCEMENT
+        - COLLATERAL_ENFORCEMENT
+        - OFF_BALANCE_RECOVERY
+        - CLOSED
+
+    ContactType:
+      type: string
+      description: RSD Phụ lục A.2
+      enum: [CALL, MEET, FIELD_VISIT, LEGAL_DOC, COLLATERAL, LETTER, FOLLOW_UP]
+
+    ContactResult:
+      type: string
+      description: RSD Phụ lục A.3; mỗi kết quả chỉ dùng cho một số loại hình (BR-16-01)
+      enum: [CONTACTED, NO_ANSWER, PTP_DISCUSSED, DOC_RECEIVED, MILESTONE, FOLLOW_UP]
+
+    ErrorResponse:
+      type: object
+      required: [message, errors]
+      properties:
+        message: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }

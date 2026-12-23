@@ -1,0 +1,118 @@
+<h1>Ghi nhận liên hệ</h1>
+
+@if (loadError(); as error) {
+  <div class="alert danger" role="alert">
+    {{ error.message }}
+    @if (error.status !== 403 && error.status !== 404) {
+      <button type="button" class="button secondary" (click)="reloadCase()">Thử lại</button>
+    }
+  </div>
+} @else if (caseFile.value(); as c) {
+  <col-case-summary [caseFile]="c" />
+
+  @if (c.recoveryStage === 'CLOSED') {
+    <p class="alert" role="status">Hồ sơ đã kết thúc, chỉ còn xem được.</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save(c)">
+      <p class="hint">Trường có dấu * là bắt buộc.</p>
+
+      <div class="field">
+        <label for="contactType">Loại hình tác nghiệp *</label>
+        <select
+          id="contactType"
+          formControlName="contactType"
+          aria-required="true"
+          aria-describedby="contactType-error"
+          [attr.aria-invalid]="!!errorOf('contactType')"
+        >
+          <option value="" disabled>Chọn loại hình</option>
+          @for (type of contactTypes; track type) {
+            <option [value]="type">{{ contactTypeLabels[type] }}</option>
+          }
+        </select>
+        <p class="field-error" id="contactType-error">{{ errorOf('contactType') }}</p>
+      </div>
+
+      <div class="field">
+        <label for="result">Kết quả *</label>
+        <select
+          id="result"
+          formControlName="result"
+          aria-required="true"
+          aria-describedby="result-error"
+          [attr.aria-invalid]="!!errorOf('result')"
+        >
+          <option value="" disabled>
+            {{ results().length ? 'Chọn kết quả' : 'Chọn loại hình trước' }}
+          </option>
+          @for (result of results(); track result) {
+            <option [value]="result">{{ resultLabels[result] }}</option>
+          }
+        </select>
+        <p class="field-error" id="result-error">{{ errorOf('result') }}</p>
+      </div>
+
+      <div class="field">
+        <label for="phone">Số điện thoại đã liên hệ</label>
+        <input
+          id="phone"
+          type="tel"
+          formControlName="phone"
+          autocomplete="off"
+          aria-describedby="phone-error"
+          [attr.aria-invalid]="!!errorOf('phone')"
+        />
+        <p class="field-error" id="phone-error">{{ errorOf('phone') }}</p>
+      </div>
+
+      <div class="field">
+        <label for="followUpAt">Lịch theo dõi tiếp{{ followUpNeeded() ? ' *' : '' }}</label>
+        <input
+          id="followUpAt"
+          type="datetime-local"
+          formControlName="followUpAt"
+          [attr.aria-required]="followUpNeeded()"
+          aria-describedby="followUpAt-hint followUpAt-error"
+          [attr.aria-invalid]="!!errorOf('followUpAt')"
+        />
+        @if (value().followUpAt; as chosen) {
+          <p class="hint" id="followUpAt-hint">Đã chọn {{ chosen | date: 'dd/MM/yyyy HH:mm' }}</p>
+        }
+        <p class="field-error" id="followUpAt-error">{{ errorOf('followUpAt') }}</p>
+      </div>
+
+      <div class="field wide">
+        <label for="content">Nội dung và kết quả chi tiết *</label>
+        <textarea
+          id="content"
+          rows="6"
+          formControlName="content"
+          aria-required="true"
+          aria-describedby="content-hint content-error"
+          [attr.aria-invalid]="!!errorOf('content')"
+        ></textarea>
+        <p class="hint" id="content-hint">Từ 20 đến 4.000 ký tự, đã nhập {{ contentCount() }}.</p>
+        <p class="field-error" id="content-error">{{ errorOf('content') }}</p>
+      </div>
+
+      @if (failure(); as error) {
+        <div class="alert danger wide" role="alert">
+          {{ error.message }}
+          @if (error.status === 409) {
+            <button type="button" class="button secondary" (click)="reloadCase()">
+              Tải lại hồ sơ
+            </button>
+          }
+        </div>
+      }
+
+      <div class="actions wide">
+        <button type="submit" class="button" [disabled]="saving()">
+          {{ saving() ? 'Đang lưu...' : 'Lưu và cập nhật hồ sơ' }}
+        </button>
+      </div>
+    </form>
+  }
+} @else {
+  <p aria-busy="true">Đang tải hồ sơ...</p>
+}

@@ -1,0 +1,154 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 28rem) auto;
+  justify-content: start;
+  gap: 0.25rem 0.5rem;
+}
+
+.search label {
+  grid-column: 1 / -1;
+}
+
+table {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+table[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+th,
+td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 0.8125rem;
+  vertical-align: bottom;
+}
+
+small {
+  display: block;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.action .button {
+  white-space: nowrap;
+}
+
+.empty {
+  padding: 3rem 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+}
+
+.empty p {
+  margin: 0 0 0.5rem;
+}
+
+.loading {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.loading div {
+  height: 3.5rem;
+  border-radius: var(--radius);
+  background: var(--border);
+  opacity: 0.6;
+}
+
+/* Màn hình hẹp: mỗi hồ sơ thành một thẻ, tên cột nằm cạnh giá trị. */
+@media (max-width: 75rem) {
+  table {
+    display: block;
+    border: 0;
+    background: none;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: 0.75rem;
+  }
+
+  tr {
+    display: block;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  tbody th {
+    display: block;
+    padding: 0 0 0.5rem;
+    border: 0;
+  }
+
+  td,
+  td.number {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    padding: 0.25rem 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  td::before {
+    grid-row: span 2;
+    color: var(--text-soft);
+    content: attr(data-label);
+    font-weight: 400;
+  }
+
+  td small {
+    grid-column: 2;
+  }
+
+  td col-tag {
+    justify-self: start;
+  }
+
+  td.action {
+    display: block;
+    padding-top: 0.5rem;
+  }
+
+  td.action::before {
+    content: none;
+  }
+}
