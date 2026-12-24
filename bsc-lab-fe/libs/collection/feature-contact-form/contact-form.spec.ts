@@ -181,6 +181,42 @@ describe('ContactForm', () => {
     await vi.waitFor(() => expect(errorOf('phone')).toBe('Số chưa đúng.'));
   });
 
+  it('đưa con trỏ tới trường sai đầu tiên, kể cả lỗi do máy chủ trả về', async () => {
+    await openForm();
+    await submit();
+    expect(document.activeElement).toBe(field('contactType'));
+
+    await fill({ contactType: 'CALL', result: 'CONTACTED', content: CONTENT });
+    await submit();
+    server
+      .expectOne(`${CASE_URL}/contacts`)
+      .flush(
+        { message: 'Dữ liệu chưa hợp lệ.', errors: [{ field: 'phone', message: 'Số chưa đúng.' }] },
+        { status: 400, statusText: 'Bad Request' },
+      );
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(field('phone')));
+  });
+
+  it('chuyển thẳng sang form của hồ sơ khác thì bỏ dữ liệu và lỗi của hồ sơ trước', async () => {
+    await openForm();
+    await fill({ contactType: 'CALL', result: 'CONTACTED', content: CONTENT });
+    await submit();
+    server
+      .expectOne(`${CASE_URL}/contacts`)
+      .flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await vi.waitFor(() => expect(page().querySelector('[role=alert]')).not.toBeNull());
+
+    await harness.navigateByUrl('/cases/RC-2/contacts/new');
+    server.expectOne('/api/v1/cases/RC-2').flush({ ...CASE_A, caseId: 'RC-2', phone: null });
+    await settle();
+
+    for (const id of ['contactType', 'result', 'phone', 'content']) {
+      expect(field(id).value).toBe('');
+    }
+    expect(page().querySelector('[role=alert]')).toBeNull();
+  });
+
   it('hồ sơ đã kết thúc thì không hiện form (BR-04-02)', async () => {
     await openForm({ ...CASE_A, recoveryStage: 'CLOSED' });
 

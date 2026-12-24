@@ -1,5 +1,15 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, ElementRef, inject, input, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -68,7 +78,11 @@ export class ContactForm {
   protected readonly resultLabels = CONTACT_RESULT_LABELS;
 
   protected readonly saving = signal(false);
-  protected readonly failure = signal<ApiError | undefined>(undefined);
+  /** Lỗi của lần lưu gần nhất, tự bỏ khi chuyển sang hồ sơ khác. */
+  protected readonly failure = linkedSignal<string, ApiError | undefined>({
+    source: this.caseId,
+    computation: () => undefined,
+  });
 
   constructor() {
     const { contactType, result, phone, followUpAt } = this.form.controls;
@@ -84,11 +98,24 @@ export class ContactForm {
       .pipe(takeUntilDestroyed())
       .subscribe(() => followUpAt.updateValueAndValidity());
 
+    // Chuyển thẳng sang form hồ sơ khác thì Angular dùng lại component này, nên phải tự xóa form.
+    effect(() => {
+      this.caseId();
+      this.form.reset();
+    });
     effect(() => {
       const customerPhone = this.caseFile.hasValue() ? this.caseFile.value()?.phone : undefined;
       if (customerPhone && phone.pristine) {
         phone.setValue(customerPhone);
       }
+    });
+    // Lỗi máy chủ trả về chỉ hiện trên trường sau khi vẽ lại, nên chờ vẽ xong mới đưa con trỏ tới.
+    afterRenderEffect({
+      write: () => {
+        if (this.failure()) {
+          this.focusFirstError();
+        }
+      },
     });
   }
 
@@ -146,7 +173,6 @@ export class ContactForm {
     for (const { field, message } of error.errors) {
       this.form.get(field)?.setErrors({ server: message });
     }
-    this.focusFirstError();
   }
 
   private focusFirstError(): void {
