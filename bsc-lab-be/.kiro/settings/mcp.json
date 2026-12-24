@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "spring-tools": {
+      "command": "node",
+      "args": ["E:/SofwareOne/BIDV_Kiro/BSC_Lab/bsc-lab-be/tools/spring-tools/launcher.js"],
+      "env": {
+        "SPRING_TOOLS_PROJECT_DIR": "E:/SofwareOne/BIDV_Kiro/BSC_Lab/bsc-lab-be",
+        "SPRING_TOOLS_DATA_DIR": "E:/SofwareOne/BIDV_Kiro/BSC_Lab/bsc-lab-be/tools/spring-tools-data"
+      },
+      "autoApprove": [
+        "getProjectList",
+        "getProjectDiagnostics",
+        "findRequestMappingsByMethod",
+        "getBeanUsageInfo",
+        "getBeanDetails",
+        "getLogicalStructure",
+        "getSpringBootVersion"
+      ]
+    }
+  }
+}
