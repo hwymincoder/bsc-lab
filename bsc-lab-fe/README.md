@@ -62,3 +62,7 @@ Cấu trúc theo [golden-sample-app](https://github.com/Backbase/golden-sample-a
 npm test
 npm run build
 ```
+
+## Dùng với Kiro
+
+`.kiro/steering/angular.md` là chuẩn viết code giao diện, nạp khi làm việc với file của repo này. Đây là đề xuất, chưa được BIDV duyệt.
