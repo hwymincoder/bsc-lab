@@ -49,5 +49,22 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
+  # Chạy service bằng image thay cho Maven. Chỉ bật khi gọi: docker compose --profile app up -d --build
+  collection-service:
+    profiles: ["app"]
+    build: ./collection-service
+    image: bsc-lab/collection-service:local
+    environment:
+      BSC_LAB_DB_URL: jdbc:postgresql://postgres:5432/bsc_lab
+      BSC_LAB_DB_PASSWORD: ${BSC_LAB_DB_PASSWORD:?Chưa đặt trong file .env}
+      # Token ghi nơi phát hành là localhost:8180, còn container lấy khóa kiểm tra chữ ký qua mạng nội bộ.
+      BSC_LAB_ISSUER_URI: http://localhost:8180/realms/bsc-lab
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8180/realms/bsc-lab/protocol/openid-connect/certs
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres-data:

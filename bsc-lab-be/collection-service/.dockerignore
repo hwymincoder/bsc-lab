@@ -1,0 +1,6 @@
+# Chỉ đưa vào image những gì cần để build.
+*
+!.mvn
+!mvnw
+!pom.xml
+!src

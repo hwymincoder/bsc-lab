@@ -95,6 +95,22 @@ cd collection-service
 .\mvnw test
 ```
 
+## Build và chạy bằng image (bước 5: Deploy)
+
+Dùng cho demo "build một lần, chạy mọi môi trường": service đóng gói thành image, không cần cài Maven hay JDK ở nơi chạy.
+
+1. PostgreSQL, Keycloak, Kong đã bật như trên (`docker compose up -d`).
+2. Build image và chạy service từ image, thay cho `mvnw spring-boot:run`:
+
+   ```powershell
+   docker compose --profile app up -d --build collection-service
+   ```
+
+3. Service vẫn vào theo đường cũ: Kong ở `:8000`, trực tiếp actuator ở `:8080/actuator/health`.
+4. Tắt: `docker compose --profile app down`.
+
+`collection-service/Dockerfile` build hai giai đoạn: giai đoạn 1 dùng JDK dịch mã nguồn bằng `mvnw package`, giai đoạn 2 chỉ chép jar đã tách lớp sang image JRE để image chạy không mang theo mã nguồn hay công cụ build. Ảnh base dùng chung tag Temurin 25 với `pom.xml` (`java.version`). Image build xong có tên `bsc-lab/collection-service:local`, dùng tạm trên máy cá nhân; việc đẩy image lên registry và triển khai từng môi trường nằm ở `bsc-lab-deploy`.
+
 ## Dùng với Kiro
 
 - **Hook `unit-test`**: mỗi khi Kiro làm xong một lượt có sửa mã Java, unit test tự chạy. Test hỏng thì Kiro nhận phần lỗi và sửa tiếp. Hỏng ba lần liền thì Kiro dừng và báo lại.
